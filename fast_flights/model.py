@@ -40,6 +40,8 @@ class SingleFlight:
     arrival: SimpleDatetime
     duration: Annotated[int, "(minutes)"]
     plane_type: str
+    airline_code: str | None = None
+    flight_number: str | None = None
 
 
 @dataclass

@@ -31,7 +31,6 @@ def parse(html: str) -> MetaList:
 # Data discovery by @kftang, huge shout out!
 def parse_js(js: str):
     data = js.split("data:", 1)[1].rsplit(",", 1)[0]
-    print(data)
 
     payload = json.loads(data)
 
@@ -80,6 +79,13 @@ def parse_js(js: str):
 
             duration = single_flight[11]
 
+            # Per-segment carrier identity lives at single_flight[22][0:2]
+            # (IATA airline code, flight number). Required for building the
+            # step-2 ReturnFlightQuery tfs in scripts/_tfs_encoder.py.
+            seg_extras = single_flight[22] if len(single_flight) > 22 else None
+            airline_code = seg_extras[0] if seg_extras and len(seg_extras) > 0 else None
+            flight_number = seg_extras[1] if seg_extras and len(seg_extras) > 1 else None
+
             sg_flights.append(
                 SingleFlight(
                     from_airport=from_airport,
@@ -88,6 +94,8 @@ def parse_js(js: str):
                     arrival=arrival,
                     duration=duration,
                     plane_type=plane_type,
+                    airline_code=airline_code,
+                    flight_number=flight_number,
                 )
             )
 
